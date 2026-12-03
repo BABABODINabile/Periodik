@@ -10,7 +10,6 @@ import { ElementSheetExport } from '@/components/ElementSheetExport';
 import { exportViewAsImage } from '@/lib/exportImage';
 
 import { Atom2D } from '@/components/Atom2D';
-import { AtomViewer } from '@/components/AtomViewer';
 import { LewisDiagram } from '@/components/LewisDiagram';
 import { BackHeader, contentWidthStyle, SectionLabel, StatCard } from '@/components/ui';
 import { findElement, getDetail, getLocalizedDetail, getLocalizedName, localizedPhase } from '@/lib/elements';
@@ -70,7 +69,7 @@ export default function ElementScreen() {
   const { t } = useTranslation();
   const locale = useSettings((state) => state.locale);
   const [tab, setTab] = useState<Tab>('atome');
-  const [mode, setMode] = useState<'2d' | '3d' | 'lewis'>('2d');
+  const [mode, setMode] = useState<'2d' | 'lewis'>('2d');
   const exportRef = useRef<RNView>(null);
   const element = findElement(Number(number));
   const detail = element ? getDetail(element.number) : undefined;
@@ -140,7 +139,7 @@ export default function ElementScreen() {
             <View style={styles.viewSwitch}>
               <SectionLabel>{t('app.element.representation')}</SectionLabel>
               <View style={styles.segmented}>
-                {(['2d', '3d', ...(lewisAllowed ? ['lewis' as const] : [])] as const).map((key) => (
+                {(['2d', ...(lewisAllowed ? ['lewis' as const] : [])] as const).map((key) => (
                   <Pressable
                     key={key}
                     accessibilityRole="button"
@@ -149,7 +148,7 @@ export default function ElementScreen() {
                     style={[styles.segment, effectiveMode === key && styles.segmentActive]}
                   >
                     <Text style={[styles.segmentText, effectiveMode === key && styles.segmentTextActive]}>
-                      {key === '2d' ? t('app.element.scheme') : key === '3d' ? t('app.element.spatial') : t('app.element.lewis')}
+                      {key === '2d' ? t('app.element.scheme') : t('app.element.lewis')}
                     </Text>
                   </Pressable>
                 ))}
@@ -162,8 +161,6 @@ export default function ElementScreen() {
               </View>
               {effectiveMode === '2d' ? (
                 <Atom2D element={element} detail={detail} height={250} />
-              ) : effectiveMode === '3d' ? (
-                <AtomViewer element={element} detail={detail} height={250} />
               ) : (
                 <LewisDiagram element={element} detail={detail} height={250} />
               )}
